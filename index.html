@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dolmenwood Treasurer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=IM+Fell+English:ital@0;1&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --moss-dark: #1a2615;
+            --moss-light: #2d3e26;
+            --fairy-purple: #4a2c4a;
+            --fairy-glow: #9d66c9;
+            --parchment: #e3dac9;
+            --parchment-dark: #d1c4a8;
+            --ink: #2b2218;
+            --rust: #8b4513;
+        }
+
+        body {
+            background-color: var(--moss-dark);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(74, 44, 74, 0.2) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(45, 62, 38, 0.3) 0%, transparent 30%);
+            color: var(--ink);
+            font-family: 'Lato', sans-serif;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Cinzel', serif;
+            color: var(--parchment);
+            text-align: center;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        h1 { margin-bottom: 10px; }
+        .subtitle {
+            text-align: center;
+            color: var(--fairy-glow);
+            font-family: 'IM Fell English', serif;
+            font-style: italic;
+            margin-bottom: 40px;
+        }
+
+        /* Container styles */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        .card {
+            background: var(--parchment);
+            border: 1px solid var(--parchment-dark);
+            border-radius: 4px;
+            padding: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 3px; left: 3px; right: 3px; bottom: 3px;
+            border: 1px solid var(--rust);
+            pointer-events: none;
+        }
+
+        .card-header {
+            font-family: 'Cinzel', serif;
+            font-size: 1.2rem;
+            color: var(--moss-dark);
+            border-bottom: 2px solid var(--rust);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Form Elements */
+        .input-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .field {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: var(--moss-dark);
+            font-family: 'IM Fell English', serif;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 8px;
+            background: #fdfbf7;
+            border: 1px solid var(--rust);
+            font-family: 'Lato', sans-serif;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+
+        input:focus, select:focus {
+            outline: 2px solid var(--fairy-purple);
+        }
+
+        /* Character List */
+        .char-row {
+            background: rgba(255,255,255,0.5);
+            border: 1px solid var(--parchment-dark);
+            padding: 15px;
+            margin-bottom: 10px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            align-items: end;
+            position: relative;
+        }
+
+        .char-row.townsfolk {
+            border-left: 5px solid var(--rust);
+        }
+        .char-row.pc {
+            border-left: 5px solid var(--moss-light);
+        }
+        .char-row.retainer {
+            border-left: 5px solid var(--fairy-purple);
+        }
+
+        .btn {
+            background: var(--moss-dark);
+            color: var(--parchment);
+            border: none;
+            padding: 10px 20px;
+            font-family: 'Cinzel', serif;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn:hover {
+            background: var(--fairy-purple);
+        }
+
+        .btn-remove {
+            background: #8b1313;
+            padding: 5px 10px;
+            font-size: 0.8rem;
+            position: absolute;
+            top: 5px;
+            right: 5px;
+        }
+
+        .btn-add {
+            width: 100%;
+            margin-top: 10px;
+            background: var(--moss-light);
+        }
+
+        /* Results Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--parchment-dark);
+        }
+
+        th {
+            font-family: 'Cinzel', serif;
+            color: var(--rust);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .xp-val { color: var(--fairy-purple); font-weight: bold; }
+        .gp-val { color: #b8860b; font-weight: bold; }
+
+        .footer-quote {
+            text-align: center;
+            margin-top: 50px;
+            color: var(--parchment-dark);
+            font-style: italic;
+            font-family: 'IM Fell English', serif;
+        }
+
+        /* Modifiers badges */
+        .badge {
+            display: inline-block;
+            font-size: 0.75rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-right: 5px;
+            color: white;
+        }
+        .badge-human { background: #2d3e26; }
+        .badge-penalty { background: #8b1313; }
+    </style>
+</head>
+<body>
+
+    <h1>Dolmenwood Treasurer</h1>
+    <div class="subtitle">"Adventure and Peril in Fairytale Woods"</div>
+
+    <div class="container">
+        
+        <div class="card">
+            <div class="card-header">
+                <span>Добыча из Чащи</span>
+                <span style="font-size: 1.5rem;">🍄</span>
+            </div>
+            <div class="input-group">
+                <div class="field">
+                    <label for="goldFound">Найденное Золото (GP)</label>
+                    <input type="number" id="goldFound" value="0" oninput="calculate()">
+                </div>
+                <div class="field">
+                    <label for="monsterXp">Опыт за Монстров (XP)</label>
+                    <input type="number" id="monsterXp" value="0" oninput="calculate()">
+                </div>
+                <div class="field">
+                    <label for="miscExpenses">Общие расходы (GP)</label>
+                    <input type="number" id="miscExpenses" value="0" placeholder="Еда, факелы..." oninput="calculate()">
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <span>Состав Отряда</span>
+                <span style="font-size: 1.5rem;">⚔️</span>
+            </div>
+            <div id="partyList">
+                </div>
+            <button class="btn btn-add" onclick="addCharacter()">+ Добавить участника</button>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <span>Распределение</span>
+                <span style="font-size: 1.5rem;">📜</span>
+            </div>
+            <div id="summary">
+                </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Имя</th>
+                        <th>Роль</th>
+                        <th>Золото</th>
+                        <th>Опыт (XP)</th>
+                        <th>Детали</th>
+                    </tr>
+                </thead>
+                <tbody id="resultsBody">
+                    </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <div class="footer-quote" id="randomQuote"></div>
+
+    <script>
+        // State
+        let characters = [
+            { id: 1, name: "Игрок 1", role: "pc", race: "human", primeReq: 0, wage: 0, share: 1.0 },
+            { id: 2, name: "Игрок 2", role: "pc", race: "other", primeReq: 0, wage: 0, share: 1.0 },
+            { id: 3, name: "Наемник", role: "retainer", retainerType: "adventurer", race: "other", primeReq: 0, wage: 0, share: 0.5 }
+        ];
+
+        const quotes = [
+            "“The Wood always demands a toll for your passage.” — Tomas Left-Side",
+            "“What fools these mortals be!” — Twilight’s-Last-Dreaming",
+            "“Everything you ever heard about the Wood is true and everything you ever heard is false.” — Ogham Tweede",
+            "“Never trust a goblin with a sack.” — Common Saying"
+        ];
+
+        document.getElementById('randomQuote').textContent = quotes[Math.floor(Math.random() * quotes.length)];
+        renderParty();
+        calculate();
+
+        function addCharacter() {
+            const newId = characters.length > 0 ? Math.max(...characters.map(c => c.id)) + 1 : 1;
+            characters.push({ 
+                id: newId, 
+                name: "Новый", 
+                role: "pc", 
+                race: "other", 
+                primeReq: 0, 
+                wage: 0, 
+                share: 1.0 
+            });
+            renderParty();
+            calculate();
+        }
+
+        function removeCharacter(id) {
+            characters = characters.filter(c => c.id !== id);
+            renderParty();
+            calculate();
+        }
+
+        function updateCharacter(id, field, value) {
+            const char = characters.find(c => c.id === id);
+            if (char) {
+                // Type conversions
+                if (field === 'share' || field === 'primeReq') value = parseFloat(value);
+                if (field === 'wage') value = parseInt(value) || 0;
+                
+                char[field] = value;
+
+                if (field === 'role') {
+                    if (value === 'pc') {
+                        char.share = 1.0;
+                        char.retainerType = null;
+                    } else if (value === 'retainer') {
+                        char.share = 0.5;
+                        char.retainerType = 'adventurer';
+                    }
+                }
+                
+                if (field === 'retainerType' && value === 'townsfolk') {
+                    char.share = 0; // Usually no loot share
+                } else if (field === 'retainerType' && value === 'adventurer') {
+                    char.share = 0.5; // Standard retainer share
+                }
+
+                renderParty();
+                calculate();
+            }
+        }
+
+        function renderParty() {
+            const container = document.getElementById('partyList');
+            container.innerHTML = '';
+
+            characters.forEach(char => {
+                let html = `<div class="char-row ${char.role === 'retainer' && char.retainerType === 'townsfolk' ? 'townsfolk' : char.role}">
+                    <button class="btn btn-remove" onclick="removeCharacter(${char.id})">X</button>
+                    
+                    <div class="field" style="flex: 2;">
+                        <label>Имя</label>
+                        <input type="text" value="${char.name}" onchange="updateCharacter(${char.id}, 'name', this.value)">
+                    </div>
+
+                    <div class="field">
+                        <label>Тип</label>
+                        <select onchange="updateCharacter(${char.id}, 'role', this.value)">
+                            <option value="pc" ${char.role === 'pc' ? 'selected' : ''}>Игрок (PC)</option>
+                            <option value="retainer" ${char.role === 'retainer' ? 'selected' : ''}>Наемник</option>
+                        </select>
+                    </div>`;
+
+                if (char.role === 'pc') {
+                    html += `
+                    <div class="field">
+                        <label>Раса (Kindred)</label>
+                        <select onchange="updateCharacter(${char.id}, 'race', this.value)">
+                            <option value="human" ${char.race === 'human' ? 'selected' : ''}>Человек (+10% XP)</option>
+                            <option value="other" ${char.race === 'other' ? 'selected' : ''}>Другая</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Осн. хар-ка (Prime Req)</label>
+                        <select onchange="updateCharacter(${char.id}, 'primeReq', this.value)">
+                            <option value="-0.20" ${char.primeReq === -0.20 ? 'selected' : ''}>3-5 (-20%)</option>
+                            <option value="-0.10" ${char.primeReq === -0.10 ? 'selected' : ''}>6-8 (-10%)</option>
+                            <option value="0" ${char.primeReq === 0 ? 'selected' : ''}>9-12 (0%)</option>
+                            <option value="0.05" ${char.primeReq === 0.05 ? 'selected' : ''}>13-15 (+5%)</option>
+                            <option value="0.10" ${char.primeReq === 0.10 ? 'selected' : ''}>16-18 (+10%)</option>
+                        </select>
+                    </div>`;
+                }
+
+                if (char.role === 'retainer') {
+                    html += `
+                    <div class="field">
+                        <label>Вид найма</label>
+                        <select onchange="updateCharacter(${char.id}, 'retainerType', this.value)">
+                            <option value="adventurer" ${char.retainerType === 'adventurer' ? 'selected' : ''}>Авантюрист</option>
+                            <option value="townsfolk" ${char.retainerType === 'townsfolk' ? 'selected' : ''}>Горожанин</option>
+                        </select>
+                    </div>`;
+                    
+                    if (char.retainerType === 'townsfolk') {
+                        html += `
+                        <div class="field">
+                            <label>Фикс. плата (GP)</label>
+                            <input type="number" value="${char.wage}" onchange="updateCharacter(${char.id}, 'wage', this.value)">
+                        </div>`;
+                    }
+                }
+
+                if (!(char.role === 'retainer' && char.retainerType === 'townsfolk')) {
+                    html += `
+                    <div class="field">
+                        <label>Доля добычи</label>
+                        <select onchange="updateCharacter(${char.id}, 'share', this.value)">
+                            <option value="1.0" ${char.share === 1.0 ? 'selected' : ''}>Полная (1.0)</option>
+                            <option value="0.5" ${char.share === 0.5 ? 'selected' : ''}>Половина (0.5)</option>
+                            <option value="0.25" ${char.share === 0.25 ? 'selected' : ''}>Четверть (0.25)</option>
+                            <option value="0" ${char.share === 0 ? 'selected' : ''}>Нет (0)</option>
+                        </select>
+                    </div>`;
+                }
+
+                html += `</div>`;
+                container.innerHTML += html;
+            });
+        }
+
+        function calculate() {
+            const goldFound = parseInt(document.getElementById('goldFound').value) || 0;
+            const monsterXp = parseInt(document.getElementById('monsterXp').value) || 0;
+            const miscExpenses = parseInt(document.getElementById('miscExpenses').value) || 0;
+
+            // 1. Calculate Gold
+            let totalWages = 0;
+            characters.forEach(c => totalWages += c.wage || 0);
+            
+            let distributableGold = goldFound - miscExpenses - totalWages;
+            
+            let totalShares = 0;
+            characters.forEach(c => {
+                if (c.share) totalShares += c.share;
+            });
+
+            let goldPerShare = totalShares > 0 ? Math.floor(distributableGold / totalShares) : 0;
+
+            let totalXpPool = goldFound + monsterXp;
+
+            let xpDivisor = characters.filter(c => c.role === 'pc' || (c.role === 'retainer' && c.retainerType === 'adventurer')).length;
+            
+            let baseXpShare = xpDivisor > 0 ? Math.floor(totalXpPool / xpDivisor) : 0;
+
+            const tbody = document.getElementById('resultsBody');
+            tbody.innerHTML = '';
+
+            characters.forEach(c => {
+                let finalGold = 0;
+                let finalXp = 0;
+                let notes = [];
+
+                if (c.role === 'retainer' && c.retainerType === 'townsfolk') {
+                    finalGold = c.wage;
+                    notes.push("Фикс. оплата");
+                } else {
+                    finalGold = Math.floor(goldPerShare * c.share);
+                    if (distributableGold < 0) finalGold = 0; // Handle debt case
+                }
+
+                if (c.role === 'retainer' && c.retainerType === 'townsfolk') {
+                    finalXp = 0;
+                    notes.push("Нет XP (Горожанин)");
+                } else if (c.role === 'retainer' && c.retainerType === 'adventurer') {
+                    finalXp = Math.floor(baseXpShare * 0.5);
+                    notes.push("<span class='badge badge-penalty'>50% XP штраф</span>");
+                } else if (c.role === 'pc') {
+                    let multiplier = 1.0 + c.primeReq;
+                    if (c.race === 'human') {
+                        multiplier += 0.10;
+                        notes.push("<span class='badge badge-human'>+10% Human</span>");
+                    }
+                    if (c.primeReq !== 0) {
+                        const sign = c.primeReq > 0 ? "+" : "";
+                        const color = c.primeReq > 0 ? "badge-human" : "badge-penalty";
+                        notes.push(`<span class='badge ${color}'>${sign}${c.primeReq * 100}% PR</span>`);
+                    }
+                    finalXp = Math.floor(baseXpShare * multiplier);
+                }
+
+                let roleLabel = c.role === 'pc' ? "Игрок" : (c.retainerType === 'adventurer' ? "Авантюрист" : "Горожанин");
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td style="font-family: 'IM Fell English', serif; font-size: 1.1rem;">${c.name}</td>
+                        <td>${roleLabel}</td>
+                        <td class="gp-val">${finalGold} GP</td>
+                        <td class="xp-val">${finalXp} XP</td>
+                        <td>${notes.join(" ")}</td>
+                    </tr>
+                `;
+            });
+
+            // Render Summary info
+            document.getElementById('summary').innerHTML = `
+                <small>Всего Золота: ${goldFound} | Всего XP пула: ${totalXpPool} | Делитель XP: ${xpDivisor} | Доля XP (База): ${baseXpShare}</small>
+            `;
+        }
+    </script>
+</body>
+</html>
